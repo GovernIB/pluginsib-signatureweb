@@ -2505,23 +2505,25 @@ public class NebulaSignatureWebPlugin extends AbstractSignatureWebPlugin {
             nebulaCache.cleanSessionInfo(signaturesSetID);
         }
 
-        // Miram si existeix NebulaCacheSession
-        NebulaCacheSessionInfo ncsi = nebulaCache.getNebulaCacheSession(signaturesSetID);
-
-        if (ncsi == null) {
-
-            // Actulitzar authenticators filtrats segons la configuració del plugin
-            List<NebulaAuthenticatorType> authenticators = nci.getAuthenticators(); //getAuthenticationMethodsFiltered(nif, locale);
-
-            ncsi = new NebulaCacheSessionInfo();
-
-            // Si només hi ha un autenticador, el seleccionem automàticament
-            if (authenticators != null && authenticators.size() == 1) {
-                ncsi.setSelectedAuthenticator(authenticators.get(0));
+        // Si existeix usuari a Nebula llavors miram si existeix NebulaCacheSession
+        if (nci != null) {
+            NebulaCacheSessionInfo ncsi = nebulaCache.getNebulaCacheSession(signaturesSetID);
+    
+            if (nci != null && ncsi == null) {
+    
+                // Actulitzar authenticators filtrats segons la configuració del plugin
+                List<NebulaAuthenticatorType> authenticators = nci.getAuthenticators(); //getAuthenticationMethodsFiltered(nif, locale);
+    
+                ncsi = new NebulaCacheSessionInfo();
+    
+                // Si només hi ha un autenticador, el seleccionem automàticament
+                if (authenticators != null && authenticators.size() == 1) {
+                    ncsi.setSelectedAuthenticator(authenticators.get(0));
+                }
+    
+                nebulaCache.putNebulaCacheSessionInfo(signaturesSetID, ncsi);
+    
             }
-
-            nebulaCache.putNebulaCacheSessionInfo(signaturesSetID, ncsi);
-
         }
 
         return nci;
